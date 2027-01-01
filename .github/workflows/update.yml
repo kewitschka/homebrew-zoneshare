@@ -1,0 +1,36 @@
+name: Check and Update Formula
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Every night at midnight UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run update script
+        run: python3 .github/scripts/update_formula.py
+
+      - name: Check with Homebrew
+        run: |
+          brew audit --cask Casks/zoneshare.rb || true
+
+      - name: Commit and push if changed
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.io"
+          git add Casks/zoneshare.rb
+          git diff --staged --quiet || git commit -m "Update zoneshare to $(grep -E 'version ' Casks/zoneshare.rb | cut -d'"' -f2)"
+          git push
