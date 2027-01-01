@@ -25,7 +25,8 @@ jobs:
 
       - name: Check with Homebrew
         run: |
-          brew audit --cask Casks/zoneshare.rb || true
+          brew update --quiet || true
+          brew audit --cask zoneshare || true
 
       - name: Commit and push if changed
         run: |
