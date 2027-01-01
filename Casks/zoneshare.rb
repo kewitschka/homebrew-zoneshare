@@ -12,7 +12,7 @@ cask "zoneshare" do
     regex(/href=.*?ZoneShare[._-]v?(\d+(?:\.\d+)+)\.dmg/i)
   end
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "ZoneShare.app"
 
